@@ -114,6 +114,20 @@ export function formatMoney(amount: number | null | undefined): string {
   return amount.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 }
 
+/** Philippine peso for billing contracts. */
+export function formatPhp(amount: number | null | undefined): string {
+  if (amount === null || amount === undefined) return '—';
+  return `₱${amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+export function formatPercent(rate: number | null | undefined, digits = 1): string {
+  if (rate === null || rate === undefined) return '—';
+  return `${(rate * 100).toLocaleString(undefined, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })}%`;
+}
+
 export function formatDuration(seconds: number | null | undefined): string {
   if (seconds === null || seconds === undefined || Number.isNaN(seconds)) return '—';
   const safe = Math.max(0, Math.round(seconds));

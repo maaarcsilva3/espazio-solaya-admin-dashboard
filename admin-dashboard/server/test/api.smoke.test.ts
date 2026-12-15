@@ -83,6 +83,11 @@ describe('API smoke (no database required for these paths)', () => {
     assert.match(body.message, /log in/i);
   });
 
+  it('returns 401 for billing routes without a session cookie', async () => {
+    const res = await fetch(`${baseUrl}/api/billing/summary`);
+    assert.equal(res.status, 401);
+  });
+
   it('accepts the public honeypot without touching booking creation', async () => {
     const res = await fetch(`${baseUrl}/api/public/requests`, {
       method: 'POST',

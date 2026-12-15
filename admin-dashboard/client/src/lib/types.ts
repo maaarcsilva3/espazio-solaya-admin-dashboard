@@ -319,3 +319,78 @@ export interface PipelineAnalytics {
   by_source: ConversionGroup[];
   by_pipeline: ConversionGroup[];
 }
+
+export type BillingSide = 'payable' | 'receivable';
+export type BillingTrancheStatus = 'scheduled' | 'paid';
+
+export interface BillingTranche {
+  id: number;
+  contract_id: number;
+  sort_order: number;
+  label: string;
+  description: string;
+  allocation_pct: number;
+  amount: number;
+  status: BillingTrancheStatus;
+  date_paid: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BillingContract {
+  id: number;
+  side: BillingSide;
+  party_name: string;
+  title: string;
+  contract_total: number;
+  inquiry_id: number | null;
+  created_at: string;
+  updated_at: string;
+  total_paid: number;
+  remaining: number;
+  progress: number;
+  tranche_count: number;
+  paid_tranche_count: number;
+  allocation_pct_sum: number;
+  allocation_ok: boolean;
+  amount_sum: number;
+  amount_diff: number;
+}
+
+export interface BillingContractDetail extends BillingContract {
+  tranches: BillingTranche[];
+}
+
+export interface BillingSideSummary {
+  side: BillingSide;
+  contract_count: number;
+  contracted: number;
+  paid: number;
+  remaining: number;
+  progress: number;
+}
+
+export interface BillingSummary {
+  payable: BillingSideSummary;
+  receivable: BillingSideSummary;
+}
+
+export interface BillingContractInput {
+  side: BillingSide;
+  party_name: string;
+  title: string;
+  contract_total: number;
+  inquiry_id?: number | null;
+}
+
+export interface BillingTrancheInput {
+  label: string;
+  description?: string;
+  allocation_pct: number;
+  amount: number;
+  status?: BillingTrancheStatus;
+  date_paid?: string | null;
+  notes?: string | null;
+  sort_order?: number;
+}

@@ -19,6 +19,7 @@ import { statusesRouter } from './routes/statuses';
 import { inquiriesRouter } from './routes/inquiries';
 import { pipelineStagesRouter } from './routes/pipelineStages';
 import { agentsRouter } from './routes/agents';
+import { billingRouter } from './routes/billing';
 
 export function createApp() {
   const app = express();
@@ -82,6 +83,7 @@ export function createApp() {
   app.use('/api/inquiries', requireAuth, inquiriesRouter);
   app.use('/api/pipeline-stages', requireAuth, pipelineStagesRouter);
   app.use('/api/agents', requireAuth, agentsRouter);
+  app.use('/api/billing', requireAuth, billingRouter);
 
   app.use('/api', (_req, res) => res.status(404).json({ message: 'Not found' }));
 

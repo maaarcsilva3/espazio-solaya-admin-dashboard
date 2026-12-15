@@ -22,6 +22,9 @@ import {
   HiChartBar,
   HiOfficeBuilding,
   HiViewBoards,
+  HiCash,
+  HiTrendingDown,
+  HiTrendingUp,
 } from 'react-icons/hi';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../context/AuthContext';
@@ -60,6 +63,14 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     ],
   },
   {
+    label: 'Finance',
+    items: [
+      { to: '/billing', label: 'Billing', icon: HiCash, end: true },
+      { to: '/billing/payables', label: 'Payables', icon: HiTrendingDown },
+      { to: '/billing/receivables', label: 'Receivables', icon: HiTrendingUp },
+    ],
+  },
+  {
     label: 'Setup',
     items: [
       { to: '/offerings', label: 'Offerings', icon: HiSparkles },
@@ -76,6 +87,9 @@ const MOBILE_TABS = ['/', '/requests', '/calendar'];
 const MORE_ITEMS = ALL_ITEMS.filter((i) => !MOBILE_TABS.includes(i.to));
 
 function currentItem(pathname: string) {
+  if (pathname.startsWith('/billing/contracts')) {
+    return ALL_ITEMS.find((i) => i.to === '/billing') ?? ALL_ITEMS[0];
+  }
   return ALL_ITEMS.find((i) => (i.end ? pathname === i.to : pathname.startsWith(i.to))) ?? ALL_ITEMS[0];
 }
 

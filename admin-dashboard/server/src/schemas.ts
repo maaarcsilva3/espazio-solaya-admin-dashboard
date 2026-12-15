@@ -371,3 +371,99 @@ export const visitSchema = z.object({
   notes: optionalText(5000),
   outcome: optionalText(5000),
 });
+
+export const BILLING_SIDES = ['payable', 'receivable'] as const;
+export const BILLING_TRANCHE_STATUSES = ['scheduled', 'paid'] as const;
+
+const billingMoney = z
+  .union([z.number(), z.string()])
+  .transform((v, ctx) => {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < 0) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Must be zero or more' });
+      return z.NEVER;
+    }
+    return n;
+  });
+
+const billingPct = z
+  .union([z.number(), z.string()])
+  .transform((v, ctx) => {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < 0) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Must be zero or more' });
+      return z.NEVER;
+    }
+    // Accept 50 or 0.5 — values > 1 are treated as percent points.
+    return n > 1 ? n / 100 : n;
+  });
+
+export const billingTrancheInputSchema = z.object({
+  label: z.string().trim().min(1, 'Label is required').max(80),
+  description: z.string().trim().max(300).optional().transform((v) => v ?? ''),
+  allocation_pct: billingPct,
+  amount: billingMoney,
+  status: z.enum(BILLING_TRANCHE_STATUSES).optional().default('scheduled'),
+  date_paid: optionalDate,
+  notes: optionalText(5000),
+  sort_order: z.coerce.number().int().min(0).optional(),
+});
+
+export const billingContractCreateSchema = z.object({
+  side: z.enum(BILLING_SIDES),
+  party_name: z.string().trim().min(1, 'Party name is required').max(200),
+  title: z.string().trim().min(1, 'Title is required').max(300),
+  contract_total: billingMoney,
+  inquiry_id: optionalInt,
+  tranches: z.array(billingTrancheInputSchema).max(50).optional(),
+});
+
+export const billingContractUpdateSchema = z.object({
+  party_name: z.string().trim().min(1).max(200).optional(),
+  title: z.string().trim().min(1).max(300).optional(),
+  contract_total: billingMoney.optional(),
+  inquiry_id: z
+    .union([z.number(), z.string(), z.null()])
+    .optional()
+    .transform((v, ctx) => {
+      if (v === undefined) return undefined;
+      if (v === null || v === '') return null;
+      const n = Number(v);
+      if (!Number.isInteger(n) || n < 0) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Must be a whole number' });
+        return z.NEVER;
+      }
+      return n;
+    }),
+});
+
+export const billingTrancheUpdateSchema = z.object({
+  label: z.string().trim().min(1).max(80).optional(),
+  description: z.string().trim().max(300).optional(),
+  allocation_pct: billingPct.optional(),
+  amount: billingMoney.optional(),
+  status: z.enum(BILLING_TRANCHE_STATUSES).optional(),
+  date_paid: z
+    .string()
+    .trim()
+    .nullish()
+    .transform((value, ctx) => {
+      if (value === undefined) return undefined;
+      if (value === null || value === '') return null;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Use YYYY-MM-DD' });
+        return z.NEVER;
+      }
+      return value;
+    }),
+  notes: z
+    .string()
+    .trim()
+    .max(5000)
+    .nullish()
+    .transform((v) => {
+      if (v === undefined) return undefined;
+      return v ? v : null;
+    }),
+  sort_order: z.coerce.number().int().min(0).optional(),
+});

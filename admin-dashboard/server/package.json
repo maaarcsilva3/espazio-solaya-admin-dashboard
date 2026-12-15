@@ -1,13 +1,13 @@
 {
   "name": "server",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
-    "test": "tsx --test test/crm.test.ts test/api.smoke.test.ts"
+    "test": "tsx --test --test-concurrency=1 --test-force-exit test/crm.test.ts test/api.smoke.test.ts test/billing.smoke.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
