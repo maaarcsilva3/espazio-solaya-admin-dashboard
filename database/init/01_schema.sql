@@ -67,7 +67,7 @@ CREATE TABLE booking_requests (
   full_name   VARCHAR(160) NOT NULL,
   email       VARCHAR(255) NOT NULL,
   phone       VARCHAR(40),
-  offering_id INTEGER REFERENCES offerings(id) ON DELETE RESTRICT,
+  offering_id INTEGER REFERENCES offerings(id) ON DELETE SET NULL,
   start_date  DATE NOT NULL,
   end_date    DATE NOT NULL,
   guests      INTEGER CHECK (guests IS NULL OR guests >= 0),

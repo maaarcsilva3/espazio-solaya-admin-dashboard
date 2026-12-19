@@ -178,10 +178,13 @@ export default function OfferingsPage() {
         open={!!deleting}
         title="Delete offering?"
         message={
-          deleting?.usage_count
-            ? `"${deleting.name}" is used by ${deleting.usage_count} booking(s) and cannot be deleted. Set it to inactive instead.`
-            : `"${deleting?.name}" will be permanently removed.`
+          deleting?.usage_count && deleting.is_active
+            ? `"${deleting.name}" is used by ${deleting.usage_count} booking(s). Set it to inactive first, then delete it.`
+            : deleting?.usage_count
+              ? `"${deleting.name}" is inactive and used by ${deleting.usage_count} booking(s). Deleting it removes the offering and CMS page. Existing bookings and inquiries stay, without this package.`
+              : `"${deleting?.name}" will be permanently removed.`
         }
+        confirmDisabled={Boolean(deleting?.usage_count && deleting.is_active)}
         loading={remove.isPending}
         onConfirm={() => deleting && remove.mutate(deleting)}
         onClose={() => setDeleting(null)}

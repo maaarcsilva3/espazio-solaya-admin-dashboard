@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { query } from '../db';
+import { query, withTransaction } from '../db';
 import { asyncHandler, HttpError, parseId } from '../http';
 import { offeringSchema } from '../schemas';
 import { cmsStoredNamesForOffering, removeCmsImageFiles } from '../services/cms';
@@ -73,21 +73,35 @@ offeringsRouter.delete(
   '/:id',
   asyncHandler(async (req, res) => {
     const id = parseId(req.params.id);
+    const [offering] = await query<{ id: number; is_active: boolean }>(
+      'SELECT id, is_active FROM offerings WHERE id = $1',
+      [id],
+    );
+    if (!offering) throw new HttpError(404, 'Offering not found.');
+
     const [usage] = await query<{ count: number }>(
       `SELECT (SELECT COUNT(*)::int FROM booking_requests WHERE offering_id = $1)
             + (SELECT COUNT(*)::int FROM booking_request_amenities WHERE offering_id = $1)
             + (SELECT COUNT(*)::int FROM inquiries WHERE offering_id = $1) AS count`,
       [id],
     );
-    if (usage.count > 0) {
+    if (usage.count > 0 && offering.is_active) {
       throw new HttpError(
         409,
-        'This offering is used by existing bookings. Set it to inactive instead of deleting it.',
+        'This offering is used by existing bookings. Set it to inactive first, then delete it.',
       );
     }
+
     const storedNames = await cmsStoredNamesForOffering(id);
-    const rows = await query('DELETE FROM offerings WHERE id = $1 RETURNING id', [id]);
-    if (!rows.length) throw new HttpError(404, 'Offering not found.');
+    await withTransaction(async (client) => {
+      if (usage.count > 0) {
+        await client.query('UPDATE booking_requests SET offering_id = NULL WHERE offering_id = $1', [id]);
+        await client.query('DELETE FROM booking_request_amenities WHERE offering_id = $1', [id]);
+        await client.query('UPDATE inquiries SET offering_id = NULL WHERE offering_id = $1', [id]);
+      }
+      const deleted = await client.query('DELETE FROM offerings WHERE id = $1 RETURNING id', [id]);
+      if (!deleted.rowCount) throw new HttpError(404, 'Offering not found.');
+    });
     removeCmsImageFiles(storedNames);
     res.json({ ok: true });
   }),

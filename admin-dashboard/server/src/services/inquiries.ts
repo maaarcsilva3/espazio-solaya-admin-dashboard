@@ -327,9 +327,9 @@ async function bookedRequestsOnPipeline(filters: InquiryFilters) {
     phone: string | null;
     email: string;
     source: string;
-    offering_id: number;
-    offering_name: string;
-    offering_type: string;
+    offering_id: number | null;
+    offering_name: string | null;
+    offering_type: string | null;
     event_type: string | null;
     guests: number | null;
     start_date: string;
@@ -353,7 +353,7 @@ async function bookedRequestsOnPipeline(filters: InquiryFilters) {
             EXTRACT(EPOCH FROM (NOW() - br.created_at))::int AS seconds_since_created
        FROM booking_requests br
        JOIN request_statuses rs ON rs.key = br.status
-       JOIN offerings o ON o.id = br.offering_id
+       LEFT JOIN offerings o ON o.id = br.offering_id
       WHERE ${where.join(' AND ')}
       ORDER BY ${sort}`,
     params,

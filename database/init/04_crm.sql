@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS inquiries (
                         'website', 'facebook', 'instagram', 'social_media', 'referral', 'walk_in', 'other'
                       )),
   lead_source_detail  VARCHAR(200),
-  offering_id         INTEGER REFERENCES offerings(id) ON DELETE RESTRICT,
+  offering_id         INTEGER REFERENCES offerings(id) ON DELETE SET NULL,
   event_type          VARCHAR(120),
   guests              INTEGER CHECK (guests IS NULL OR guests >= 0),
   start_at            TIMESTAMP,
