@@ -21,6 +21,8 @@ On the **first** start (empty data directory) Postgres runs every file in `init/
 - `03_custom_statuses.sql` - editable `request_statuses`
 - `04_crm.sql` - CRM pipelines
 - `05_agents.sql` - agents directory
+- `06_billing.sql` - billing contracts and tranches
+- `07_cms.sql` - website CMS content and images attached to offerings
 
 ## Later schema changes
 

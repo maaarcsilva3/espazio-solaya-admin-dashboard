@@ -1,6 +1,6 @@
 # Booking Admin Dashboard
 
-Admin dashboard for managing offerings/amenities, booking requests and a booking calendar.
+Admin dashboard for managing offerings/amenities, website CMS content, booking requests and a booking calendar.
 
 - **client/** - React + Vite + TypeScript + Tailwind + Flowbite React + FullCalendar (free/MIT plugins)
 - **server/** - Express + TypeScript API (PostgreSQL via `pg`), also serves the built client
@@ -66,6 +66,9 @@ The public API is available without login and is limited to the origins in `CORS
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/api/public/offerings` | Active offerings for the form (`type` is `event_place_with_rooms`, `event_place_only`, `room_only` or `amenity`) |
+| `GET` | `/api/public/cms/offerings` | Published CMS offerings for the marketing site (copy, highlights, gallery; no inventory quantity) |
+| `GET` | `/api/public/cms/offerings/:slug` | One published CMS offering page |
+| `GET` | `/api/public/cms/media/:imageId` | Public image bytes for a published CMS gallery |
 | `POST` | `/api/public/inquiries` | Submit a pipeline inquiry (Event venue or Room booking board, `lead_source: website`) |
 | `POST` | `/api/public/requests` | Submit a booking request (saved with status `pending`) |
 

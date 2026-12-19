@@ -6,6 +6,8 @@ import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import RequestsPage from './pages/RequestsPage';
 import OfferingsPage from './pages/OfferingsPage';
+import CmsPage from './pages/CmsPage';
+import CmsEditorPage from './pages/CmsEditorPage';
 import CalendarPage from './pages/CalendarPage';
 import AdminsPage from './pages/AdminsPage';
 import AgentsPage from './pages/AgentsPage';
@@ -50,6 +52,8 @@ export default function App() {
         <Route path="billing/contracts/:id" element={<BillingContractPage />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="offerings" element={<OfferingsPage />} />
+        <Route path="cms" element={<CmsPage />} />
+        <Route path="cms/:offeringId" element={<CmsEditorPage />} />
         <Route path="agents" element={<AgentsPage />} />
         <Route path="admins" element={<AdminsPage />} />
         <Route path="statuses" element={<StatusesPage />} />

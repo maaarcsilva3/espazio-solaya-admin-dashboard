@@ -88,6 +88,11 @@ describe('API smoke (no database required for these paths)', () => {
     assert.equal(res.status, 401);
   });
 
+  it('returns 401 for CMS routes without a session cookie', async () => {
+    const res = await fetch(`${baseUrl}/api/cms/offerings`);
+    assert.equal(res.status, 401);
+  });
+
   it('accepts the public honeypot without touching booking creation', async () => {
     const res = await fetch(`${baseUrl}/api/public/requests`, {
       method: 'POST',

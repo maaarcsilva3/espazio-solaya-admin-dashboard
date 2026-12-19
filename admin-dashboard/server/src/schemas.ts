@@ -165,6 +165,56 @@ export const offeringSchema = z.object({
   is_active: z.boolean().default(true),
 });
 
+const cmsSlug = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(160)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use a lowercase slug with letters, numbers, and hyphens');
+
+const cmsLines = z
+  .union([z.array(z.string()), z.string()])
+  .optional()
+  .transform((value) => {
+    const lines = Array.isArray(value) ? value : (value ?? '').split(/\r?\n/);
+    return lines.map((line) => line.trim()).filter(Boolean).slice(0, 40);
+  });
+
+export const cmsOfferingSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .max(160)
+    .optional()
+    .transform((value) => {
+      if (!value) return '';
+      return value
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+    })
+    .pipe(z.union([z.literal(''), cmsSlug])),
+  eyebrow: optionalText(80),
+  headline: optionalText(200),
+  summary: optionalText(2000),
+  body: optionalText(20000),
+  highlights: cmsLines,
+  included_features: cmsLines,
+  sort_order: z.coerce.number().int().min(0).optional(),
+  is_featured: z.boolean().optional().default(false),
+  is_published: z.boolean().optional().default(false),
+});
+
+export const cmsOfferingOrderSchema = z.object({
+  offering_ids: z.array(z.coerce.number().int().positive()).min(1).max(200),
+});
+
+export const cmsImageUpdateSchema = z.object({
+  alt_text: optionalText(200),
+  is_cover: z.boolean().optional(),
+  sort_order: z.coerce.number().int().min(0).optional(),
+});
+
 const requestBase = z.object({
   full_name: z.string().trim().min(1, 'Name is required').max(160),
   email: z.string().trim().toLowerCase().email('Enter a valid email'),

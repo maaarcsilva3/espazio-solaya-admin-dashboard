@@ -1,3 +1,4 @@
+import { existsSync } from 'fs';
 import { Router } from 'express';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
@@ -8,6 +9,13 @@ import { asyncHandler, HttpError } from '../http';
 import { publicInquirySchema, publicRequestSchema } from '../schemas';
 import { createInquiry, type InquiryInput } from '../services/inquiries';
 import { createRequest } from '../services/requests';
+import {
+  cmsImagePath,
+  ensureCmsSchema,
+  getPublicCmsMedia,
+  getPublicCmsOffering,
+  listPublicCmsOfferings,
+} from '../services/cms';
 
 export const publicRouter = Router();
 
@@ -36,6 +44,43 @@ publicRouter.get(
            FROM offerings WHERE is_active = TRUE ORDER BY type, name`,
       ),
     );
+  }),
+);
+
+publicRouter.get(
+  '/cms/offerings',
+  asyncHandler(async (_req, res) => {
+    await ensureCmsSchema();
+    res.json(await listPublicCmsOfferings());
+  }),
+);
+
+publicRouter.get(
+  '/cms/offerings/:slug',
+  asyncHandler(async (req, res) => {
+    await ensureCmsSchema();
+    const slug = String(req.params.slug || '').trim();
+    if (!slug) throw new HttpError(400, 'Slug is required.');
+    const offering = await getPublicCmsOffering(slug);
+    if (!offering) throw new HttpError(404, 'Offering not found.');
+    res.json(offering);
+  }),
+);
+
+publicRouter.get(
+  '/cms/media/:imageId',
+  asyncHandler(async (req, res) => {
+    await ensureCmsSchema();
+    const imageId = Number(req.params.imageId);
+    if (!Number.isInteger(imageId) || imageId <= 0) throw new HttpError(400, 'Invalid id');
+    const media = await getPublicCmsMedia(imageId);
+    if (!media) throw new HttpError(404, 'Image not found.');
+    const filePath = cmsImagePath(media.stored_name);
+    if (!existsSync(filePath)) throw new HttpError(404, 'Image not found.');
+    res.setHeader('Content-Type', media.mime_type);
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.setHeader('Content-Disposition', 'inline');
+    res.sendFile(filePath);
   }),
 );
 

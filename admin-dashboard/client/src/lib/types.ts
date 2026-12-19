@@ -41,6 +41,70 @@ export interface Offering {
 
 export type OfferingInput = Omit<Offering, 'id' | 'usage_count' | 'created_at' | 'updated_at'>;
 
+export type CmsStatus = 'none' | 'draft' | 'published';
+
+export interface CmsListItem {
+  offering_id: number;
+  offering_name: string;
+  offering_type: OfferingType;
+  offering_active: boolean;
+  cms_id: number | null;
+  slug: string | null;
+  headline: string | null;
+  summary: string | null;
+  sort_order: number | null;
+  is_featured: boolean;
+  is_published: boolean;
+  status: CmsStatus;
+  cover_image_id: number | null;
+  image_count: number;
+}
+
+export interface CmsImage {
+  id: number;
+  cms_offering_id: number;
+  original_name: string;
+  stored_name: string;
+  mime_type: string;
+  size_bytes: number;
+  alt_text: string | null;
+  sort_order: number;
+  is_cover: boolean;
+  created_at: string;
+}
+
+export interface CmsOfferingRecord {
+  id: number;
+  offering_id: number;
+  slug: string;
+  eyebrow: string | null;
+  headline: string | null;
+  summary: string | null;
+  body: string | null;
+  highlights: string[];
+  included_features: string[];
+  sort_order: number;
+  is_featured: boolean;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CmsOfferingDetail {
+  offering: {
+    id: number;
+    name: string;
+    type: OfferingType;
+    description: string | null;
+    capacity: number | null;
+    price: number | null;
+    price_unit: string | null;
+    is_active: boolean;
+  };
+  cms: CmsOfferingRecord | null;
+  images: CmsImage[];
+}
+
 export interface BookingRequest {
   id: number;
   full_name: string;

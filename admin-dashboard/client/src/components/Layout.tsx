@@ -15,6 +15,7 @@ import {
   HiLogout,
   HiMoon,
   HiPlus,
+  HiPhotograph,
   HiSparkles,
   HiSun,
   HiUserAdd,
@@ -74,6 +75,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     label: 'Setup',
     items: [
       { to: '/offerings', label: 'Offerings', icon: HiSparkles },
+      { to: '/cms', label: 'CMS', icon: HiPhotograph },
       { to: '/statuses', label: 'Statuses', icon: HiColorSwatch },
       { to: '/agents', label: 'Agents', icon: HiUserAdd },
       { to: '/admins', label: 'Admins', icon: HiUsers },
@@ -89,6 +91,9 @@ const MORE_ITEMS = ALL_ITEMS.filter((i) => !MOBILE_TABS.includes(i.to));
 function currentItem(pathname: string) {
   if (pathname.startsWith('/billing/contracts')) {
     return ALL_ITEMS.find((i) => i.to === '/billing') ?? ALL_ITEMS[0];
+  }
+  if (pathname.startsWith('/cms')) {
+    return ALL_ITEMS.find((i) => i.to === '/cms') ?? ALL_ITEMS[0];
   }
   return ALL_ITEMS.find((i) => (i.end ? pathname === i.to : pathname.startsWith(i.to))) ?? ALL_ITEMS[0];
 }

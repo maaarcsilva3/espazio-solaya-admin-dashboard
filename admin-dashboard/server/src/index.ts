@@ -8,6 +8,7 @@ import { ensureStatusesTable } from './routes/statuses';
 import { ensureCrmSchema } from './routes/pipelineStages';
 import { ensureAgentsSchema } from './routes/agents';
 import { ensureUploadsDir } from './services/attachments';
+import { ensureCmsSchema } from './services/cms';
 
 const app = createApp();
 let server: Server | undefined;
@@ -27,6 +28,7 @@ async function start() {
   await ensureStatusesTable();
   await ensureCrmSchema();
   await ensureAgentsSchema();
+  await ensureCmsSchema();
   await ensureFirstAdmin();
   ensureUploadsDir();
   server = app.listen(config.port, () => {

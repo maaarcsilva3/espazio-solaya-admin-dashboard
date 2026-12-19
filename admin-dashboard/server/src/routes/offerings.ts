@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { query } from '../db';
 import { asyncHandler, HttpError, parseId } from '../http';
 import { offeringSchema } from '../schemas';
+import { cmsStoredNamesForOffering, removeCmsImageFiles } from '../services/cms';
 
 export const offeringsRouter = Router();
 
@@ -84,8 +85,10 @@ offeringsRouter.delete(
         'This offering is used by existing bookings. Set it to inactive instead of deleting it.',
       );
     }
+    const storedNames = await cmsStoredNamesForOffering(id);
     const rows = await query('DELETE FROM offerings WHERE id = $1 RETURNING id', [id]);
     if (!rows.length) throw new HttpError(404, 'Offering not found.');
+    removeCmsImageFiles(storedNames);
     res.json({ ok: true });
   }),
 );

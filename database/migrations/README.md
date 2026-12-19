@@ -9,6 +9,6 @@ Later schema changes go here as numbered, forward-only SQL files:
 
 The migrate script records applied files in `schema_migrations` and skips ones already applied.
 
-Fresh volumes still get the baseline from `init/` (including `05_agents.sql`). `001_agents.sql` is the same agents change for existing databases that predate that init script.
+Fresh volumes still get the baseline from `init/` (including `05_agents.sql`, `06_billing.sql`, and `07_cms.sql`). Matching numbered files in this folder apply the same changes to databases that already have a data directory.
 
 Do **not** rely on the Node app to CREATE/ALTER/DROP tables at boot.
