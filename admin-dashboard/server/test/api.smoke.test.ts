@@ -83,6 +83,13 @@ describe('API smoke (no database required for these paths)', () => {
     assert.match(body.message, /log in/i);
   });
 
+  it('returns 401 for booking export without a session cookie', async () => {
+    const res = await fetch(`${baseUrl}/api/requests/export`);
+    assert.equal(res.status, 401);
+    const body = (await res.json()) as { message: string };
+    assert.match(body.message, /log in/i);
+  });
+
   it('returns 401 for billing routes without a session cookie', async () => {
     const res = await fetch(`${baseUrl}/api/billing/summary`);
     assert.equal(res.status, 401);

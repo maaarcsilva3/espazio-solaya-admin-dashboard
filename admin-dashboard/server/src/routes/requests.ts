@@ -2,7 +2,15 @@ import { Router } from 'express';
 import { query } from '../db';
 import { asyncHandler, HttpError, parseId } from '../http';
 import { adminRequestSchema, STATUS_CATEGORIES, statusSchema } from '../schemas';
-import { createRequest, getRequest, REQUEST_SELECT, setRequestStatus, updateRequest } from '../services/requests';
+import { bookingExportFilename, buildBookingsWorkbook } from '../services/requestExport';
+import {
+  createRequest,
+  getRequest,
+  listAllRequestsForExport,
+  REQUEST_SELECT,
+  setRequestStatus,
+  updateRequest,
+} from '../services/requests';
 
 export const requestsRouter = Router();
 
@@ -58,6 +66,19 @@ requestsRouter.get(
       params,
     );
     res.json({ data: rows, total, page, pageSize });
+  }),
+);
+
+requestsRouter.get(
+  '/export',
+  asyncHandler(async (_req, res) => {
+    const rows = await listAllRequestsForExport();
+    const workbook = buildBookingsWorkbook(rows);
+    const filename = bookingExportFilename();
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    await workbook.xlsx.write(res);
+    res.end();
   }),
 );
 

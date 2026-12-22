@@ -41,6 +41,47 @@ export async function getRequest(id: number) {
   return row ?? null;
 }
 
+export interface BookingExportRow {
+  id: number;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  offering_name: string | null;
+  offering_type: string | null;
+  start_date: string;
+  end_date: string;
+  guests: number | null;
+  event_type: string | null;
+  amenities: { id: number; name: string }[] | null;
+  status_label: string;
+  source: string;
+  message: string | null;
+  admin_notes: string | null;
+  created_at: Date | string;
+  updated_at: Date | string;
+}
+
+/** Every booking request, newest first. Export ignores list filters and pagination. */
+export async function listAllRequestsForExport(): Promise<BookingExportRow[]> {
+  return query<BookingExportRow>(
+    `SELECT br.id, br.full_name, br.email, br.phone,
+            o.name AS offering_name, o.type AS offering_type,
+            br.start_date, br.end_date, br.guests, br.event_type, br.message,
+            rs.label AS status_label, br.admin_notes, br.source, br.created_at, br.updated_at,
+            COALESCE(
+              (SELECT json_agg(json_build_object('id', a.id, 'name', a.name) ORDER BY a.name)
+                 FROM booking_request_amenities bra
+                 JOIN offerings a ON a.id = bra.offering_id
+                WHERE bra.request_id = br.id),
+              '[]'::json
+            ) AS amenities
+       FROM booking_requests br
+       JOIN request_statuses rs ON rs.key = br.status
+       LEFT JOIN offerings o ON o.id = br.offering_id
+      ORDER BY br.created_at DESC, br.id DESC`,
+  );
+}
+
 async function validateOfferings(client: PoolClient, input: RequestInput, activeOnly: boolean) {
   const activeClause = activeOnly ? 'AND is_active = TRUE' : '';
   if (input.offering_id !== null) {

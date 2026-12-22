@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Button, Pagination, Select, TextInput } from 'flowbite-react';
-import { HiCalendar, HiInbox, HiPlus, HiSearch, HiUsers, HiX } from 'react-icons/hi';
-import { api } from '../lib/api';
+import { HiCalendar, HiDownload, HiInbox, HiPlus, HiSearch, HiUsers, HiX } from 'react-icons/hi';
+import { api, errorMessage } from '../lib/api';
 import { CATEGORY_LABELS, formatDateRange, formatDateTime } from '../lib/format';
 import type { BookingRequest, Offering, Paginated, StatusCategory } from '../lib/types';
 import { useStatuses } from '../hooks/useStatuses';
 import { useNewBooking } from '../context/NewBookingContext';
+import { useToast } from '../context/ToastContext';
 import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
 import StatusActions from '../components/StatusActions';
@@ -54,6 +55,8 @@ export default function RequestsPage() {
   const category = (params.get('category') ?? '') as StatusCategory | '';
   const { statuses } = useStatuses();
   const openNewBooking = useNewBooking();
+  const toast = useToast();
+  const [exporting, setExporting] = useState(false);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [offeringId, setOfferingId] = useState('');
@@ -91,6 +94,18 @@ export default function RequestsPage() {
     queryFn: () => api.get<Offering[]>('/offerings'),
   });
 
+  const exportExcel = async () => {
+    setExporting(true);
+    try {
+      await api.download('/requests/export', 'bookings.xlsx');
+      toast('Bookings exported');
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const setFilter = (key: 'status' | 'category', value: string) => {
     const next = new URLSearchParams(params);
     next.delete('status');
@@ -109,6 +124,17 @@ export default function RequestsPage() {
       <PageHeader
         title="Booking requests"
         description="Requests from the website and bookings you add yourself."
+        actions={
+          <Button
+            color="secondary"
+            className="w-full sm:w-auto"
+            onClick={exportExcel}
+            isProcessing={exporting}
+            disabled={exporting}
+          >
+            <HiDownload className="mr-2 h-5 w-5" /> Export Excel
+          </Button>
+        }
       />
 
       {/* Sticky filters */}
